@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_18z5fty" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.39.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:process id="Diagram_1" name="diagram_1" isExecutable="true">
+    <bpmn:startEvent id="StartEvent" name="StartEvent">
+      <bpmn:outgoing>Flow_0kk0ijl</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Service" name="Service" camunda:delegateExpression="${helloCamunda}">
+      <bpmn:documentation>helloCamunda</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="name">${name}</camunda:inputParameter>
+          <camunda:inputParameter name="role">${role}</camunda:inputParameter>
+          <camunda:inputParameter name="taskCount">${taskCount}</camunda:inputParameter>
+          <camunda:inputParameter name="status">${status}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_000v15e</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ra28tr</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent" name="EndEvent">
+      <bpmn:incoming>Flow_0hgxxgc</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:scriptTask id="CheckWork" name="CheckWork" scriptFormat="groovy">
+      <bpmn:documentation>printStatus</bpmn:documentation>
+      <bpmn:incoming>Flow_0kk0ijl</bpmn:incoming>
+      <bpmn:outgoing>Flow_000v15e</bpmn:outgoing>
+      <bpmn:script>def taskCount = execution.getVariable("taskCount");
+
+if (taskCount &gt; 5) {
+    execution.setVariable("status", "busy");
+} else {
+    execution.setVariable("status", "available");
+}</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:sequenceFlow id="Flow_0kk0ijl" sourceRef="StartEvent" targetRef="CheckWork" />
+    <bpmn:sequenceFlow id="Flow_000v15e" sourceRef="CheckWork" targetRef="Service" />
+    <bpmn:sequenceFlow id="Flow_0ra28tr" sourceRef="Service" targetRef="UserTask" />
+    <bpmn:exclusiveGateway id="Gateway" name="Gateway">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_002dmqf</bpmn:incoming>
+      <bpmn:outgoing>Flow_0hgxxgc</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1yir86r</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0hgxxgc" name="less than 5" sourceRef="Gateway" targetRef="EndEvent">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${taskCount &lt;=6}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1yir86r" name="more than 5" sourceRef="Gateway" targetRef="Note">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${taskCount &gt;6}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="Event_196bppy" name="End note">
+      <bpmn:incoming>Flow_0ogf1zx</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Note" name="Note" camunda:delegateExpression="${Masseges}">
+      <bpmn:documentation>Masseges</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="note">The user is very busy</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1yir86r</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ogf1zx</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_0ogf1zx" sourceRef="Note" targetRef="Event_196bppy" />
+    <bpmn:userTask id="UserTask" name="UserTask" camunda:assignee="" camunda:candidateGroups="ADMIN">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="complet" label="complet" type="boolean">
+            <camunda:properties>
+              <camunda:property id="complet" value="${complet}" />
+            </camunda:properties>
+            <camunda:validation />
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0ra28tr</bpmn:incoming>
+      <bpmn:outgoing>Flow_1oxc1p9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_1n2fy01">
+      <bpmn:incoming>Flow_1oxc1p9</bpmn:incoming>
+      <bpmn:outgoing>Flow_002dmqf</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14hmnkv</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_002dmqf" sourceRef="Gateway_1n2fy01" targetRef="Gateway">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${complet == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1oxc1p9" sourceRef="UserTask" targetRef="Gateway_1n2fy01" />
+    <bpmn:endEvent id="Event_0nsvvlr">
+      <bpmn:incoming>Flow_14hmnkv</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_14hmnkv" sourceRef="Gateway_1n2fy01" targetRef="Event_0nsvvlr" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Diagram_1">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent">
+        <dc:Bounds x="132" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="124" y="145" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0b6o7js_di" bpmnElement="CheckWork">
+        <dc:Bounds x="290" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ih3fvh_di" bpmnElement="Service">
+        <dc:Bounds x="470" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_02t1zy4_di" bpmnElement="UserTask">
+        <dc:Bounds x="620" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_196bppy_di" bpmnElement="Event_196bppy">
+        <dc:Bounds x="1182" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1178" y="305" width="45" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ccfrai_di" bpmnElement="Note">
+        <dc:Bounds x="1000" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1m8zhrj_di" bpmnElement="EndEvent">
+        <dc:Bounds x="1212" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1206" y="145" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1fzzl1n_di" bpmnElement="Gateway" isMarkerVisible="true">
+        <dc:Bounds x="1015" y="95" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1018" y="65" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1n2fy01_di" bpmnElement="Gateway_1n2fy01" isMarkerVisible="true">
+        <dc:Bounds x="795" y="95" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0nsvvlr_di" bpmnElement="Event_0nsvvlr">
+        <dc:Bounds x="802" y="212" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0kk0ijl_di" bpmnElement="Flow_0kk0ijl">
+        <di:waypoint x="168" y="120" />
+        <di:waypoint x="290" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_000v15e_di" bpmnElement="Flow_000v15e">
+        <di:waypoint x="390" y="120" />
+        <di:waypoint x="470" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ra28tr_di" bpmnElement="Flow_0ra28tr">
+        <di:waypoint x="570" y="120" />
+        <di:waypoint x="620" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0hgxxgc_di" bpmnElement="Flow_0hgxxgc">
+        <di:waypoint x="1065" y="120" />
+        <di:waypoint x="1212" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1113" y="102" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yir86r_di" bpmnElement="Flow_1yir86r">
+        <di:waypoint x="1040" y="145" />
+        <di:waypoint x="1040" y="178" />
+        <di:waypoint x="1050" y="178" />
+        <di:waypoint x="1050" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1013" y="168" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ogf1zx_di" bpmnElement="Flow_0ogf1zx">
+        <di:waypoint x="1100" y="310" />
+        <di:waypoint x="1141" y="310" />
+        <di:waypoint x="1141" y="280" />
+        <di:waypoint x="1182" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_002dmqf_di" bpmnElement="Flow_002dmqf">
+        <di:waypoint x="845" y="120" />
+        <di:waypoint x="1015" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1oxc1p9_di" bpmnElement="Flow_1oxc1p9">
+        <di:waypoint x="720" y="120" />
+        <di:waypoint x="795" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14hmnkv_di" bpmnElement="Flow_14hmnkv">
+        <di:waypoint x="820" y="145" />
+        <di:waypoint x="820" y="212" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
